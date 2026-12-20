@@ -165,7 +165,13 @@ func parse_connections() -> void:
 			add_user_signal(output);
 
 		for connectionData in connections:
-			var arr = connectionData.split(",");
+			var arr: PackedStringArray
+			# For VMF files made after 2009, which use ANSI code 0x1b instead of comma.
+			#  If 1b isn't in the string, fall back to the older format
+			if "\u001b" in connectionData:
+				arr = connectionData.split("\u001b")
+			else:
+				arr = connectionData.split(',');
 			var target = arr[0];
 			var input = arr[1] if arr.size() > 1 else "";
 			var param = arr[2] if arr.size() > 2 else "";
@@ -255,7 +261,7 @@ static func get_movement_vector(v) -> Vector3:
 
 	return Vector3(movement.z, movement.y, movement.x);
 
-## Returns the shape of the entity that depends on solids that it have
+## Returns the shape of the entity that depends on solids that it has
 func get_entity_shape() -> Shape3D:
 	var use_convex_shape = entity.solid is Dictionary or entity.solid.size() == 1;
 
