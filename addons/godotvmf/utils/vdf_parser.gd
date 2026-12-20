@@ -8,7 +8,18 @@ static var _vector2Regex := RegEx.create_from_string('^([-\\d\\.e]+)\\s([-\\d\\.
 static var _colorRegex := RegEx.create_from_string('^([-\\d\\.e]+)\\s([-\\d\\.e]+)\\s([-\\d\\.e]+)\\s([-\\d\\.e]+)$');
 static var _uvRegex := RegEx.create_from_string('\\[([-\\d\\.e]+)\\s([-\\d\\.e]+)\\s([-\\d\\.e]+)\\s([-\\d\\.e]+)\\]\\s([-\\d\\.e]+)');
 static var _planeRegex := RegEx.create_from_string('\\(([\\d\\-\\.e]+\\s[\\d\\-\\.e]+\\s[\\d\\-\\.e]+)\\)\\s?\\(([\\d\\-\\.e]+\\s[\\d\\-\\.e]+\\s[\\d\\-\\.e]+)\\)\\s?\\(([\\d\\-\\.e]+\\s[\\d\\-\\.e]+\\s[\\d\\-\\.e]+)\\)');
-static var _commentRegex := RegEx.create_from_string('\\s*\\/\\/.+');
+
+## Strips trailing // comments, but only outside quoted strings.
+## Prevents false positives on values like "res://path/to/file".
+static func _strip_comment(line: String) -> String:
+	var in_quote := false
+	for i in range(line.length()):
+		var c := line[i]
+		if c == '"':
+			in_quote = !in_quote
+		elif not in_quote and c == '/' and i + 1 < line.length() and line[i + 1] == '/':
+			return line.substr(0, i).strip_edges()
+	return line
 
 ## Returns Dictionary representation of the Valve Data Format file located at [file_path].
 ## Returns null and prints an error if the file could not be read or parsed.
@@ -158,8 +169,8 @@ static func parse_from_string(source: String, keys_to_lower := false):
 	var previous_line: String = line;
 
 	for l in lines:
-		line = _commentRegex.sub(l.strip_edges(), '');
-		if line.begins_with('//') or line == '':
+		line = _strip_comment(l.strip_edges());
+		if line == '':
 			continue;
 
 		if line[0] == '{':

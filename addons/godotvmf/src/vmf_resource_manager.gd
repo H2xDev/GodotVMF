@@ -13,7 +13,7 @@ static var has_imported_resources: bool = false;
 static var vpk_stack: VPKStack;
 
 static func get_editor_interface():
-	return Engine.get_singleton("EditorInterface") if Engine.has_singleton("EditorInterface") else null;
+	return Engine.get_singleton("EditorInterface") if Engine.is_editor_hint() and Engine.has_singleton("EditorInterface") else null;
 
 ## Initializes the VPK stack by loading all VPK files from the specified gameinfo directory. 
 ## This should be called before attempting to import any resources, as it allows the manager 
