@@ -27,7 +27,12 @@ jobs:
 
       - name: Create ZIP archive with version in name
         run: |
-          zip -r godotvmf-v${{ steps.get_version.outputs.version }}.zip addons script_templates LICENSE
+          staging_dir=$(mktemp -d)
+          trap 'rm -rf "$staging_dir"' EXIT
+          cp -R addons script_templates "$staging_dir/"
+          cp LICENSE "$staging_dir/addons/godotvmf/LICENSE"
+          cp LICENSE "$staging_dir/addons/godotfgd/LICENSE"
+          (cd "$staging_dir" && zip -r "$GITHUB_WORKSPACE/godotvmf-v${{ steps.get_version.outputs.version }}.zip" addons script_templates)
 
       - name: Create GitHub release and upload archive
         uses: softprops/action-gh-release@v2
